@@ -1,6 +1,6 @@
 ---
 title: "Workshop 1: Introduction to the Command Line"
-author: "Your Name"
+author: "Sophia Leonard"
 date: "`r Sys.Date()`"
 output: html_document
 ---
@@ -28,10 +28,86 @@ Replace the text below each heading with your own notes. Copy each command you r
 
 Notes on `pwd`, `ls`, `cd` and how unix commands are put together.
 
+**Pwd:** print working directory
+
+This prints the path of my current working directory (shows my path within this tree).
+
+```{bash}
+pwd
+```
+
+**Ls:**
+
+This tells me what is present in my current directory (shows me any files and directories present in our location).
+
+```{bash}
+ls
+```
+
+**Cd:** change directory
+
+This allows me to move between directories.
+
+```{bash}
+cd
+```
+
 ## Viewing and searching files
 
 Notes on `cat`, `head`, `grep` and `man`.
 
+**Cat:**
+
+This displays the contents of a file directly in the terminal.
+
+```{bash}
+cat
+```
+
+**Head:**
+
+This shows the first 10 lines of a file by default.
+
+```{bash}
+head
+```
+
+**Grep:**
+
+This searches a file for lines containing a particular word or pattern (finds lines matching specific strings in files).
+
+```{bash}
+grep
+```
+
+**Man:**
+
+This opens the manual page for another Unix command and explains what the command does and which options you can use.
+
+```{bash}
+man
+```
+
 ## Sequence file formats
 
 Notes on the fasta and fastq formats.
+
+**Fasta:**
+
+This stores a biological sequence along with a header describing the sequence.
+
+[Purpose:]{.underline} stores DNA, RNA, or protein sequences without including sequencing quality scores.
+
+```{bash}
+fasta
+```
+
+**Fastq:**
+
+This stores biological sequences and a quality score for each base and is commonly used for raw DNA sequencing reads.
+
+[Purpose:]{.underline} stores sequencing reads and their quality information, allowing low-quality data to be identified during analysis.
+
+```{bash}
+fastq
+```
