@@ -21,16 +21,62 @@ Notes for [Workshop 2](https://mb5370.bioinformatics.guide/workshop2.html). Run 
 
 Commands run in `redbean/`.
 
-```{r}
+```{bash}
+cd ~/mb5370-workshops/redbean
 
+cat /pvol/data/amtp4/*_[012].fastq > amtp4.fastq
+
+wtdbg2 -x ont -g 5m -t 4 -i amtp4.fastq -fo amtp4
+wtpoa-cns -t 4 -i amtp4.ctg.lay.gz -fo amtp4.ctg.fa
+
+assembly-stats amtp4.ctg.fa
+
+cat /pvol/data/amtp4/*.fastq > amtp4_20x.fastq
+wtdbg2 -x ont -g 5m -t 4 -i amtp4_20x.fastq -fo amtp4_20x
+wtpoa-cns -t 4 -i amtp4_20x.ctg.lay.gz -fo amtp4_20x.ctg.fa
 ```
 
 ## Flye assembly
 
 Commands run in `flye_genome/`.
 
-```{r}
+```{bash}
+pwd
 
+cd ..
+
+cd flye_genome
+
+ln -s ../redbean/amtp4.fastq .
+ln -s ../redbean/amtp4_20x.fastq .
+
+#!/bin/bash
+#SBATCH --time=60
+#SBATCH --ntasks=4 --mem=10gb
+
+echo "Starting flye in $(pwd) at $(date)"
+
+flye --nano-raw amtp4.fastq --out-dir amtp4 --genome-size 5m --threads 4
+
+echo "Finished flye in $(pwd) at $(date)"
+
+sbatch run_flye_small.sh
+
+squeue
+
+tail slurm-XXX.out
+
+tail -f slurm-XXX.out
+
+#!/bin/bash
+#SBATCH --time=360
+#SBATCH --ntasks=4 --mem=10gb
+
+echo "Starting flye in $(pwd) at $(date)"
+
+flye --nano-raw amtp4_20x.fastq --out-dir amtp4_20x --genome-size 5m --threads 4
+
+echo "Finished flye in $(pwd) at $(date)"
 ```
 
 ## Assembly graphs with Bandage
@@ -39,14 +85,41 @@ Commands run in `flye_genome/`.
 
 Commands run in `quast/`.
 
-```{r}
+```{bash}
+cd ..
 
+cd quast
+
+cat ../flye_genome/amtp4_20x/assembly.fasta | bioawk -c fastx '{print $name, length($seq)}' | sort -n -k2
+
+samtools faidx ../flye_genome/amtp4_20x/assembly.fasta contig_XX contig_YY > flye_asm/vibrio.fasta
+
+cat ../redbean/amtp4_20x.ctg.fa | bioawk -c fastx '{print $name, length($seq)}' | sort -n -k2
+samtools faidx ../redbean/amtp4_20x.ctg.fa ctg1 ctg2 > redbean_asm/vibrio.fasta
+
+ln -s ../flye_genome/amtp4_20x.fastq .
+
+ln -s /pvol/data/amtp4/reference/vibrio .
+
+quast -o quast_vibrio redbean_asm/vibrio.fasta flye_asm/vibrio.fasta -L -t 4 --circos --glimmer -r vibrio/vibrio.fna --features  vibrio/vibrio.gff --nanopore amtp4_20x.fastq
 ```
 
 ## Mystery repeat region (optional)
 
 Commands run in `repeat/`.
 
-```{r}
+```{bash}
+cd ../repeat
 
+prokka --outdir prokka --prefix repeat repeat.fasta
+
+cat prokka/repeat.tsv
+
+ln -s ../quast/vibrio/vibrio.fna .
+
+minimap2 -x map-ont vibrio.fna repeat.fasta > repeat_vs_genome.paf
+
+head  repeat_vs_genome.paf
+
+cat repeat_vs_genome.paf | grep '^repe' | awk -F '\t' '{print $6,$8,$9}' > repeat_locations.bed
 ```
