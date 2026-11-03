@@ -21,9 +21,17 @@ Notes for [Workshop 2](https://mb5370.bioinformatics.guide/workshop2.html). Run 
 
 Commands run in `redbean/`.
 
+```{r}
+
+```
+
 ## Flye assembly
 
 Commands run in `flye_genome/`.
+
+```{r}
+
+```
 
 ## Assembly graphs with Bandage
 
@@ -31,6 +39,14 @@ Commands run in `flye_genome/`.
 
 Commands run in `quast/`.
 
+```{r}
+
+```
+
 ## Mystery repeat region (optional)
 
 Commands run in `repeat/`.
+
+```{r}
+
+```
