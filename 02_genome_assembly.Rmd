@@ -81,6 +81,52 @@ echo "Finished flye in $(pwd) at $(date)"
 
 ## Assembly graphs with Bandage
 
+[Some notes on Bandage:]{.underline}
+
+- Coloured segments/lines represent DNA segments (graph segments or contigs)
+
+- Connections between segments represent possible links between DNA sequences Branches and junctions indicate places where the assembly graph has multiple possible connections, often because of repetitive DNA
+
+- Circular connections can indicate circular DNA molecules, such as bacterial plasmids, or circular chromosome structures
+
+- In the low coverage graph:
+
+  - At the top left, several long segments meet at one junction
+
+  - Across the rest of the graph, there are many shorter, apparently disconnected segments
+
+- Repeat region: a repeat is a DNA sequence that occurs more than once in the genome
+
+  - To check whether it's a repeat:
+
+    - 1\. Zoom in on that junction in Bandage
+
+    - 2\. Look at how many segments connect to it
+
+    - 3\. Check whether the same branching structure appears in the 20x graph
+
+    - Don't assume every junction is a repeat- repeats are one possible explanation for branching
+
+- Low coverage: the assembly is likely less resolved, with fewer connections or more fragmented contigs due to insufficient sequencing reads
+
+- High coverage: the red figure-eight structure becomes visible, potentially indicating a repetitive region that is better represented with increased coverage
+
+  - However, the repeat may remain unresolved because the assembler cannot determine how the repeated sequences connect uniquely
+
+  - *Can you spot the repeat region?* The red figure-eight shaped structure.
+
+  - *How has increased coverage changed the appearance of the assembly?* Increased sequencing coverage provides more reads, allowing additional connections and repetitive regions to be represented in the assembly graph. However, the figure-eight structure suggests that the repeat may remain unresolved. That being said, increased coverage can improve the representation of repeats, but it does not necessarily resolve them completely.
+
+  - *Which contigs look like fully assembled chromosomes?* The large, dominant circular contig in the high-coverage assembly is the strongest candidate for the bacterial chromosome given its size and circular structure.
+
+  - *Which ones look like plasmids?* Smaller, independently circular contigs may represent plasmids, as plasmids are typically smaller extrachromosomal DNA molecules.
+
+- Note:
+
+  - A circular shape alone does not prove something is a plasmid
+
+  - Bacterial chromosomes can also be circular, and some plasmids can be linear
+
 ## Assembly quality with QUAST
 
 Commands run in `quast/`.
