@@ -64,9 +64,13 @@ sbatch run_flye_small.sh
 
 squeue
 
+# My number: 433 
+
 tail slurm-XXX.out
 
 tail -f slurm-XXX.out
+
+# My number: 443 
 
 #!/bin/bash
 #SBATCH --time=360
@@ -138,7 +142,11 @@ cd quast
 
 cat ../flye_genome/amtp4_20x/assembly.fasta | bioawk -c fastx '{print $name, length($seq)}' | sort -n -k2
 
+# My flye assembly highest contigs: contig_59 - 1775300 and contig_10 - 3378345
+
 samtools faidx ../flye_genome/amtp4_20x/assembly.fasta contig_XX contig_YY > flye_asm/vibrio.fasta
+
+# My redbean assembly highest contigs: ctg2 - 1764934 and ctg1 - 3344003
 
 cat ../redbean/amtp4_20x.ctg.fa | bioawk -c fastx '{print $name, length($seq)}' | sort -n -k2
 samtools faidx ../redbean/amtp4_20x.ctg.fa ctg1 ctg2 > redbean_asm/vibrio.fasta
