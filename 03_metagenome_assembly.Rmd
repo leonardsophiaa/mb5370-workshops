@@ -167,5 +167,34 @@ grep '>' bins/*
 ## Step 5: Bin quality with CheckM
 Commands run in `checkm/`.
 
-```{r}
+```{bash}
+# Change into checkm folder: 
+cd ~/mb5370-workshops/checkm
+
+# Copy the bins from metabat into the bins folder inside checkm:
+cp ../metabat/bins/metabat.*.fa bins/
+
+# Extract this contig from our assembly and include it with our metabat bins:
+samtools faidx ../flye_metagenome/mock/assembly.fasta contig_39 > bins/contig_39.fa
+
+# Create a new file within your checkm directory and name it run_checkm.sh: 
+#!/bin/bash
+#SBATCH --time=60
+#SBATCH --ntasks=4 --mem=40gb
+
+echo "Starting checkm in $(pwd) at $(date)"
+
+shopt -s expand_aliases
+alias checkm='apptainer run -B /pvol/:/pvol /pvol/data/sif/checkm.sif checkm'
+
+checkm lineage_wf bins out -t 4 -x fa -f checkm_results.txt
+
+echo "Finished checkm in $(pwd) at $(date)"
+
+# Submit job with: (submitted batch job 570)
+sbatch run_checkm.sh
+
+# And monitor progress with:
+tail -f slurm-XXX.out
+
 ```
