@@ -80,16 +80,92 @@ echo "Starting flye in $(pwd) at $(date)"
 flye --nano-hq ../raw_data/raw_reads.fastq.gz --threads 4 --out-dir mock --meta
 
 echo "Finished flye in $(pwd) at $(date)"
+
+# Submit job using the sbatch command:
+sbatch run_flye.sh
+
+# Monitor job output:
+tail -f slurm-XXX.out
+
+# Job number: 568
+tail -f slurm-JOBNUMBER.out
+
+# Concatenate all the files together and then use a pipe to send their contents to our bioawk program:
+cd ~/mb5370-workshops
+cat /pvol/data/mg/refs/*.fna | bioawk -c fastx -f gc.awk
 ```
 
 ## Step 3: Basic assembly QC
-
 Commands run in `assembly_check/`.
+```{bash}
+# Change into the assembly_check folder:
+cd ~/mb5370-workshops/assembly_check
+
+# Use gc.awk script to print GC and lengths for the assembly:
+cat ../flye_metagenome/mock/assembly.fasta | bioawk -c fastx -f ../gc.awk
+
+# Run the command again but this time send outputs to a file called assembly.gc.tsv
+cat ../flye_metagenome/mock/assembly.fasta | bioawk -c fastx -f ../gc.awk > assembly.gc.tsv
+```
+
+```{r}
+# Let's read GC content in assembly.gc.tsv and coverage depth in the assembly_info.txt file produced by flye and join together using R: 
+gc <- read_tsv("assembly_check/assembly.gc.tsv",col_names = c("#seq_name","length","GC"))
+info <- read_tsv("flye_metagenome/mock/assembly_info.txt")
+
+# Since both datasets have a #seq_name column we can join them easily as follows:
+gc_info <- info |> 
+  left_join(gc)
+
+# A histogram by GC content shows several peaks, probably corresponding to major groupings of taxonomically distinct lineages within the data:
+gc_info |> 
+  ggplot(aes(x=GC)) + geom_histogram() + ylab("Number of contigs")
+
+# A plot of GC vs coverage helps to identify clusters that have similar values for both these parameters. In making this plot we first filter the data to remove contigs with unrealistically high GC content and very high coverage depth (probably repeats)
+gc_info |> 
+  filter(GC<0.8) |> 
+  filter(cov.<25) |> 
+  ggplot(aes(x=GC,y=cov.)) + geom_point(aes(size=length)) + ylab("Coverage depth")
+
+# Question 3.4: In the plot of GC versus coverage there is a cluster of contigs with high GC content (>60%) and coverage depth around 7.5x. Which species are these likely to belong to?
+
+library(ggrepel)
+gc_info |> 
+  filter(GC<0.8) |> 
+  filter(cov.<25) |> 
+  ggplot(aes(x=GC,y=cov.)) + geom_point(aes(size=length)) + geom_label_repel(aes(label=`#seq_name`))
+
+```
+```{bash}
+# Change directory: 
+cd ~/mb5370-workshops
+
+# Calculate the total length of our reference sequences: 
+cat /pvol/data/mg/refs/*.fna | bioawk -c fastx -f gc.awk | awk '{sum+=$2}END{print sum}'
+```
 
 ## Step 4: Binning
-
 Commands run in `metabat/`.
 
-## Step 5: Bin quality with CheckM
+```{bash}
+# Change into the metabat folder:
+cd ~/mb5370-workshops/metabat
 
+# Prepare an input file summarizing read depth informatoin for all contigs:
+cat ../flye_metagenome/mock/assembly_info.txt  | grep -v '#' | awk '{OFS="\t";print $1,$3}' > depths.txt
+
+# Next we need to create a new version of the assembly file in which the contigs have the same order as those in the depths.txt file. We do this using a samtools faidx which allows us to extract entries from a fasta file in whatever order we specify.
+cat depths.txt | awk '{print $1}' | xargs samtools faidx ../flye_metagenome/mock/assembly.fasta > assembly_ordered.fasta
+
+# Run metabat:
+metabat2 -i assembly_ordered.fasta -a depths.txt --cvExt -o bins/metabat --seed 5
+
+# The bins directory will contain multi-fasta files with each of the bins inferred by metabat. To quickly inspect which contigs were grouped into which bin we can just use a grep command like this
+grep '>' bins/*
+```
+
+## Step 5: Bin quality with CheckM
 Commands run in `checkm/`.
+
+```{r}
+```
