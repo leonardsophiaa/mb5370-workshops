@@ -39,7 +39,7 @@ ls -l raw_data
 zcat raw_data/raw_reads.fastq.gz | head -n 40000 | bioawk -c fastx '{print $name,length($seq)}' > read_lengths.txt
 ```
 
-``` {r}
+```{r}
 # Create a plot to visualize graphs: 
 library(tidyverse)
 
@@ -96,7 +96,9 @@ cat /pvol/data/mg/refs/*.fna | bioawk -c fastx -f gc.awk
 ```
 
 ## Step 3: Basic assembly QC
+
 Commands run in `assembly_check/`.
+
 ```{bash}
 # Change into the assembly_check folder:
 cd ~/mb5370-workshops/assembly_check
@@ -136,6 +138,7 @@ gc_info |>
   ggplot(aes(x=GC,y=cov.)) + geom_point(aes(size=length)) + geom_label_repel(aes(label=`#seq_name`))
 
 ```
+
 ```{bash}
 # Change directory: 
 cd ~/mb5370-workshops
@@ -145,6 +148,7 @@ cat /pvol/data/mg/refs/*.fna | bioawk -c fastx -f gc.awk | awk '{sum+=$2}END{pri
 ```
 
 ## Step 4: Binning
+
 Commands run in `metabat/`.
 
 ```{bash}
@@ -165,6 +169,7 @@ grep '>' bins/*
 ```
 
 ## Step 5: Bin quality with CheckM
+
 Commands run in `checkm/`.
 
 ```{bash}
