@@ -23,9 +23,64 @@ R chunks in this file run from the top of the repository, so give file paths fro
 
 Reads are linked into `raw_data/`.
 
+```{bash}
+# Making a symbolic link to the raw reads file in the raw_data folder: 
+cd ~/mb5370-workshops/raw_data
+ln -s /pvol/data/metagenome_assembly/reads_R10_0.5.fastq.gz raw_reads.fastq.gz
+
+# Change directory back up out of raw_data:
+cd ..
+
+# Check that the link is correct by using the ls command to list the files in raw_data. Use -l option to show extended details on each file which will allow you to see the source and target paths for the symbolic link
+ls -l raw_data
+# The line for your link should end with: raw_reads.fastq.gz -> /pvol/data/metagenome_assembly/reads_R10_0.5.fastq.gz 
+
+# Read length distribution: 
+zcat raw_data/raw_reads.fastq.gz | head -n 40000 | bioawk -c fastx '{print $name,length($seq)}' > read_lengths.txt
+```
+
+``` {r}
+# Create a plot to visualize graphs: 
+library(tidyverse)
+
+rl_data <- read_tsv("read_lengths.txt",col_names = c("id","length"), show_col_types = FALSE)
+
+ggplot(rl_data, aes(x=length/1000)) + 
+  geom_histogram(binwidth = 2) +
+  xlab("Read Length Kb") + ylab("Number of Reads")
+
+# Figure 1: histogram of read lengths in the mock nanopore sequencing dataset 
+
+# Calculating read N50
+total_len <- sum(rl_data$length)
+
+rl_data |> 
+  arrange(desc(length)) |> 
+  mutate(cumsum = cumsum(length)) |> 
+  filter(cumsum>total_len/2) |> 
+  head(n=1)
+```
+
 ## Step 2: Assembly
 
 Commands run in `flye_metagenome/`.
+
+```{bash}
+
+# Change directory to the fly_metagenome: 
+cd ~/mb5370-workshops/flye_metagenome
+
+# Add code to script: 
+#!/bin/bash
+#SBATCH --time=360
+#SBATCH --ntasks=4 --mem=6gb
+
+echo "Starting flye in $(pwd) at $(date)"
+
+flye --nano-hq ../raw_data/raw_reads.fastq.gz --threads 4 --out-dir mock --meta
+
+echo "Finished flye in $(pwd) at $(date)"
+```
 
 ## Step 3: Basic assembly QC
 
