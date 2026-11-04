@@ -403,9 +403,13 @@ sbatch run_flye_small.sh
 
 squeue
 
+# My number: 433 
+
 tail slurm-XXX.out
 
 tail -f slurm-XXX.out
+
+# My number: 443 
 
 #!/bin/bash
 #SBATCH --time=360
@@ -419,6 +423,70 @@ echo &quot;Finished flye in $(pwd) at $(date)&quot;</code></pre>
 </div>
 <div id="assembly-graphs-with-bandage" class="section level2">
 <h2>Assembly graphs with Bandage</h2>
+<p><u>Some notes on Bandage:</u></p>
+<ul>
+<li><p>Coloured segments/lines represent DNA segments (graph segments or
+contigs)</p></li>
+<li><p>Connections between segments represent possible links between DNA
+sequences Branches and junctions indicate places where the assembly
+graph has multiple possible connections, often because of repetitive
+DNA</p></li>
+<li><p>Circular connections can indicate circular DNA molecules, such as
+bacterial plasmids, or circular chromosome structures</p></li>
+<li><p>In the low coverage graph:</p>
+<ul>
+<li><p>At the top left, several long segments meet at one
+junction</p></li>
+<li><p>Across the rest of the graph, there are many shorter, apparently
+disconnected segments</p></li>
+</ul></li>
+<li><p>Repeat region: a repeat is a DNA sequence that occurs more than
+once in the genome</p>
+<ul>
+<li><p>To check whether it’s a repeat:</p>
+<ul>
+<li><p>1. Zoom in on that junction in Bandage</p></li>
+<li><p>2. Look at how many segments connect to it</p></li>
+<li><p>3. Check whether the same branching structure appears in the 20x
+graph</p></li>
+<li><p>Don’t assume every junction is a repeat- repeats are one possible
+explanation for branching</p></li>
+</ul></li>
+</ul></li>
+<li><p>Low coverage: the assembly is likely less resolved, with fewer
+connections or more fragmented contigs due to insufficient sequencing
+reads</p></li>
+<li><p>High coverage: the red figure-eight structure becomes visible,
+potentially indicating a repetitive region that is better represented
+with increased coverage</p>
+<ul>
+<li><p>However, the repeat may remain unresolved because the assembler
+cannot determine how the repeated sequences connect uniquely</p></li>
+<li><p><em>Can you spot the repeat region?</em> The red figure-eight
+shaped structure.</p></li>
+<li><p><em>How has increased coverage changed the appearance of the
+assembly?</em> Increased sequencing coverage provides more reads,
+allowing additional connections and repetitive regions to be represented
+in the assembly graph. However, the figure-eight structure suggests that
+the repeat may remain unresolved. That being said, increased coverage
+can improve the representation of repeats, but it does not necessarily
+resolve them completely.</p></li>
+<li><p><em>Which contigs look like fully assembled chromosomes?</em> The
+large, dominant circular contig in the high-coverage assembly is the
+strongest candidate for the bacterial chromosome given its size and
+circular structure.</p></li>
+<li><p><em>Which ones look like plasmids?</em> Smaller, independently
+circular contigs may represent plasmids, as plasmids are typically
+smaller extrachromosomal DNA molecules.</p></li>
+</ul></li>
+<li><p>Note:</p>
+<ul>
+<li><p>A circular shape alone does not prove something is a
+plasmid</p></li>
+<li><p>Bacterial chromosomes can also be circular, and some plasmids can
+be linear</p></li>
+</ul></li>
+</ul>
 </div>
 <div id="assembly-quality-with-quast" class="section level2">
 <h2>Assembly quality with QUAST</h2>
@@ -429,7 +497,11 @@ cd quast
 
 cat ../flye_genome/amtp4_20x/assembly.fasta | bioawk -c fastx &#39;{print $name, length($seq)}&#39; | sort -n -k2
 
+# My flye assembly highest contigs: contig_59 - 1775300 and contig_10 - 3378345
+
 samtools faidx ../flye_genome/amtp4_20x/assembly.fasta contig_XX contig_YY &gt; flye_asm/vibrio.fasta
+
+# My redbean assembly highest contigs: ctg2 - 1764934 and ctg1 - 3344003
 
 cat ../redbean/amtp4_20x.ctg.fa | bioawk -c fastx &#39;{print $name, length($seq)}&#39; | sort -n -k2
 samtools faidx ../redbean/amtp4_20x.ctg.fa ctg1 ctg2 &gt; redbean_asm/vibrio.fasta
